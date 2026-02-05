@@ -22,8 +22,40 @@ MGX_KEYWORDS = {
             "deep research agent", "research agent",
             "ai agent", "ai agents", "autonomous agent",
 
-            # Vibe business
-            "vibe business", "ai business automation",
+            # Vibe business ecosystem - Core concepts
+            "vibe business", "vibe businesses", "vibe-based business",
+            "vibe economy", "vibe-first business", "vibe-led business", "vibe-driven business",
+            "vibe entrepreneur", "vibe solopreneur",
+            "ai business automation", "ai-first business",
+            "one person startup", "one-person startup",
+            "one person unicorn", "one-person unicorn",
+            "solopreneur", "solo founder", "solo entrepreneur",
+            "ai solopreneur", "ai entrepreneur",
+
+            # Vibe business - Marketing and brand
+            "vibe marketing", "vibe-led marketing", "vibe design",
+            "emotional branding", "emotional resonance", "cultural resonance",
+            "mood-based targeting", "vibe-based personalization",
+            "immersive brand experience",
+
+            # Vibe business - AI/Agent tools
+            "ai vibe business", "ai-powered vibe business",
+            "vibe-aware ai", "emotion-aware ai",
+            "ai agent business", "agentic business", "agent-first workflow",
+            "no-code ai agents", "natural language agents", "llm agents for business",
+
+            # Vibe business - Creator economy
+            "creator economy", "creator-led vibe business",
+            "solo business", "one-person ai business",
+            "personal brand", "vibe-based personal brand",
+            "indie hacker", "indie hackers", "indie maker",
+            "side hustle", "side project",
+            "bootstrap", "bootstrapped",
+
+            # Vibe business - Business models
+            "vibe subscription", "vibe membership",
+            "vibe-based pricing", "emotional value pricing",
+            "high-margin solo business", "saas founder",
 
             # Multi-agent systems
             "multi-agent", "multi agent", "multiagent",
@@ -95,6 +127,7 @@ MGX_KEYWORDS = {
             "bolt", "bolt.new",
             "lovable", "lovable dev",
             "v0", "v0 dev", "vercel v0",
+            "anything app", "anything ai",
 
             # AI Labs
             "openai", "anthropic", "google ai", "deepmind", "meta ai",
@@ -109,6 +142,10 @@ MGX_KEYWORDS = {
             # No-code/Low-code AI
             "ai website builder", "ai app builder",
             "ai no-code", "no-code ai",
+
+            # Vibe business tools
+            "make automation", "n8n", "zapier ai",
+            "ai workflow", "ai automation",
         ],
 
         # 3.3 Tool terms - Utility searches
@@ -224,48 +261,41 @@ MGX_KEYWORDS = {
 }
 
 
+def _extract_keywords_from_config(config: dict) -> list[str]:
+    """Extract all keywords from a category config dict."""
+    keywords = []
+    for key, value in config.items():
+        if key == "weight":
+            continue
+        if isinstance(value, list):
+            keywords.extend(value)
+        elif isinstance(value, dict):
+            for sub_list in value.values():
+                if isinstance(sub_list, list):
+                    keywords.extend(sub_list)
+    return keywords
+
+
+def get_keywords_by_category() -> dict[str, dict[str, float | list[str]]]:
+    """Get keywords organized by category for weighted matching."""
+    return {
+        category: {
+            "weight": config.get("weight", 1.0),
+            "keywords": [k.lower() for k in _extract_keywords_from_config(config)]
+        }
+        for category, config in MGX_KEYWORDS.items()
+        if isinstance(config, dict)
+    }
+
+
 def get_all_keywords() -> list[str]:
     """Get flattened list of all keywords for quick matching."""
-    keywords = []
-
-    for category, config in MGX_KEYWORDS.items():
-        if isinstance(config, dict):
-            for key, value in config.items():
-                if key == "weight":
-                    continue
-                if isinstance(value, list):
-                    keywords.extend(value)
-                elif isinstance(value, dict):
-                    for sub_list in value.values():
-                        if isinstance(sub_list, list):
-                            keywords.extend(sub_list)
-
-    return list(set(k.lower() for k in keywords))
-
-
-def get_keywords_by_category() -> dict[str, list[str]]:
-    """Get keywords organized by category for weighted matching."""
-    result = {}
-
-    for category, config in MGX_KEYWORDS.items():
-        if isinstance(config, dict):
-            weight = config.get("weight", 1.0)
-            keywords = []
-            for key, value in config.items():
-                if key == "weight":
-                    continue
-                if isinstance(value, list):
-                    keywords.extend(value)
-                elif isinstance(value, dict):
-                    for sub_list in value.values():
-                        if isinstance(sub_list, list):
-                            keywords.extend(sub_list)
-            result[category] = {
-                "weight": weight,
-                "keywords": [k.lower() for k in keywords]
-            }
-
-    return result
+    all_kw = []
+    for data in get_keywords_by_category().values():
+        keywords = data.get("keywords")
+        if isinstance(keywords, list):
+            all_kw.extend(keywords)
+    return list(set(all_kw))
 
 
 ALL_KEYWORDS = get_all_keywords()
@@ -320,5 +350,22 @@ TOPIC_TYPES = {
         "coding agent", "code agent", "ai coder",
         "devin", "cursor", "copilot", "aider",
         "vibe coding", "vibe coder",
+    ],
+    "VIBE_BUSINESS": [
+        # Core vibe business terms
+        "vibe business", "vibe economy", "vibe-first", "vibe-led", "vibe-driven",
+        "vibe marketing", "vibe design", "vibe-based",
+        # Solopreneur / Indie
+        "solopreneur", "solo founder", "solo entrepreneur", "solo business",
+        "one-person", "one person unicorn", "one-person startup",
+        "indie hacker", "indie maker", "side hustle", "side project",
+        "bootstrap", "bootstrapped", "saas founder",
+        # AI entrepreneur
+        "ai entrepreneur", "ai solopreneur", "agentic business",
+        "ai-first business", "ai-powered business",
+        # Creator economy
+        "creator economy", "creator-led", "personal brand",
+        # Business models
+        "emotional branding", "emotional value", "high-margin",
     ],
 }

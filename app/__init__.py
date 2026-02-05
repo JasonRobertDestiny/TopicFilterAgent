@@ -1,5 +1,7 @@
 """Flask application factory and configuration."""
 
+import atexit
+
 from flask import Flask
 from flask_cors import CORS
 
@@ -23,6 +25,13 @@ def create_app(config_class=Config):
     # Create tables
     with app.app_context():
         db.create_all()
+
+    # Initialize scheduler if enabled
+    if app.config.get('COLLECTION_ENABLE_SCHEDULE', False):
+        from app.core.scheduler import init_scheduler, shutdown_scheduler
+        with app.app_context():
+            init_scheduler(app)
+        atexit.register(shutdown_scheduler)
 
     # Root route serves SPA
     @app.route('/')

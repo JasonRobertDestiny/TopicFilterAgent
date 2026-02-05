@@ -1,11 +1,10 @@
 """Topic matcher using keyword matching and LLM semantic analysis."""
 
-import json
 import re
 from dataclasses import dataclass
 from typing import Optional
 
-from app.core.keywords import MGX_KEYWORDS, ALL_KEYWORDS
+from app.core.keywords import MGX_KEYWORDS
 
 
 @dataclass
@@ -34,6 +33,21 @@ class TopicMatcher:
         (r"(benchmark|eval|test|score).*(ai|llm|model)", "TECH_BENCHMARK"),
         (r"(open.?source|github).*(ai|model|tool)", "OPEN_SOURCE"),
         (r"(multi.?agent|agent.?system|agentic)", "MULTI_AGENT"),
+        # Vibe coding (AI-assisted programming technique)
+        (r"(vibe\s*(coding|coder))", "VIBE_CODING"),
+        # Vibe business ecosystem (solopreneur/indie business model)
+        (r"(vibe\s*(business|marketing|design|economy|subscription|membership))", "VIBE_BUSINESS"),
+        (r"(vibe-?(first|led|driven|based|aware))", "VIBE_BUSINESS"),
+        (r"(solopreneur|solo\s*founder|solo\s*entrepreneur|solo\s*business)", "VIBE_BUSINESS"),
+        (r"(one.?person\s*(startup|company|business|unicorn))", "VIBE_BUSINESS"),
+        (r"(indie\s*(hacker|maker)|side\s*(hustle|project))", "VIBE_BUSINESS"),
+        (r"(bootstrap(ped)?|saas\s*founder)", "VIBE_BUSINESS"),
+        (r"(creator\s*(economy|led)|personal\s*brand)", "VIBE_BUSINESS"),
+        (r"(no.?code|low.?code).*(startup|business|entrepreneur|ai)", "VIBE_BUSINESS"),
+        (r"(ai\s*(entrepreneur|solopreneur|automation|workflow))", "VIBE_BUSINESS"),
+        (r"(ai-?(first|powered)\s*business)", "VIBE_BUSINESS"),
+        (r"(agentic\s*(business|workflow)|agent-?first)", "VIBE_BUSINESS"),
+        (r"(emotional\s*(branding|value)|high-?margin)", "VIBE_BUSINESS"),
     ]
 
     # Dynamic extraction patterns for entities not in keyword list
@@ -58,8 +72,17 @@ class TopicMatcher:
         r"\b(vs|versus|alternative|benchmark|tutorial|guide)\b",
     ]
 
-    def __init__(self, llm_client=None):
+    def __init__(self, llm_client=None, use_llm: bool = False, llm_threshold: float = 0.3):
+        """Initialize matcher.
+
+        Args:
+            llm_client: Optional LLM client for semantic matching
+            use_llm: Enable LLM fallback when quick_match scores below threshold
+            llm_threshold: Score threshold below which LLM matching is triggered
+        """
         self.llm_client = llm_client
+        self.use_llm = use_llm
+        self.llm_threshold = llm_threshold
 
     def extract_entities(self, text: str) -> list[str]:
         """Extract AI-related entities from text using patterns."""
@@ -169,8 +192,10 @@ Output JSON only:
 }}'''
 
         try:
-            response = await self.llm_client.chat(prompt)
-            data = json.loads(response)
+            data = await self.llm_client.chat_json(prompt, temperature=0.3)
+
+            if data.get("parse_error"):
+                return self.quick_match(topic_text)
 
             return MatchResult(
                 is_relevant=data.get("relevance_score", 0) >= 0.3,
@@ -183,6 +208,21 @@ Output JSON only:
         except Exception as e:
             print(f"LLM match error: {e}")
             return self.quick_match(topic_text)
+
+    async def match_with_llm_fallback(
+        self, topic_text: str, source: str, engagement: int
+    ) -> MatchResult:
+        """Match with optional LLM fallback for low-confidence results."""
+        result = self.quick_match(topic_text)
+
+        # If LLM is enabled and quick_match score is below threshold, try LLM
+        if self.use_llm and self.llm_client and result.relevance_score < self.llm_threshold:
+            llm_result = await self.llm_match(topic_text, source, engagement)
+            # Use LLM result if it found higher relevance
+            if llm_result.relevance_score > result.relevance_score:
+                return llm_result
+
+        return result
 
     def match(self, topic_text: str) -> MatchResult:
         """Synchronous matching using quick match only."""

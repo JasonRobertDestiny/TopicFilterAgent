@@ -20,6 +20,29 @@ class TopicCollector:
         "blog:vercel", "blog:supabase", "blog:manus",
     }
 
+    # Search sources bypass relevance filtering (direct keyword search results)
+    SEARCH_SOURCES = {
+        "reddit:search", "hn:search", "github:search",
+    }
+
+    # VIBE_BUSINESS subreddits - bypass filtering, auto-classify as VIBE_BUSINESS
+    VIBE_BUSINESS_SOURCES = {
+        # Vibe coding communities
+        "reddit:vibe:vibecoding", "reddit:vibe:cursor", "reddit:vibe:VibeCodeDevs",
+        # Reddit entrepreneurship subreddits
+        "reddit:vibe:SideProject", "reddit:vibe:Entrepreneur",
+        "reddit:vibe:startups", "reddit:vibe:SaaS",
+        "reddit:vibe:indiehackers", "reddit:vibe:nocode",
+        "reddit:vibe:smallbusiness", "reddit:vibe:ecommerce",
+        "reddit:vibe:growthhacking", "reddit:vibe:digitalnomad",
+        "reddit:vibe:freelance", "reddit:vibe:slavelabour",
+        "reddit:vibe:juststart", "reddit:vibe:EntrepreneurRideAlong",
+        "reddit:vibe:SAAS_Sales", "reddit:vibe:microsaas",
+        "reddit:vibe:buildinpublic",
+        "producthunt:vibe",  # Product Hunt - all products/startups
+        "hn:vibe:show",  # HN Show HN - product launches
+    }
+
     def __init__(self, min_score: int = 50, freshness_hours: int = 72):
         self.matcher = TopicMatcher()
         self.scorer = TopicScorer(freshness_hours=freshness_hours)
@@ -28,6 +51,23 @@ class TopicCollector:
     def is_competitor_source(self, source: str) -> bool:
         """Check if source is a competitor we track for intelligence."""
         return source in self.COMPETITOR_BLOGS
+
+    def is_search_source(self, source: str) -> bool:
+        """Check if source is a direct search result (bypass filtering)."""
+        return source in self.SEARCH_SOURCES or source.endswith(":search")
+
+    def is_vibe_business_source(self, source: str) -> bool:
+        """Check if source is a VIBE_BUSINESS-focused source (bypass filtering)."""
+        return (source in self.VIBE_BUSINESS_SOURCES or
+                source.startswith("reddit:vibe:") or
+                source.startswith("producthunt:vibe") or
+                source.startswith("hn:vibe:"))
+
+    def should_bypass_filter(self, source: str) -> bool:
+        """Check if source should bypass relevance filtering."""
+        return (self.is_competitor_source(source) or
+                self.is_search_source(source) or
+                self.is_vibe_business_source(source))
 
     async def collect_from_source(self, source: str, limit: int = 50) -> list[RawTopic]:
         """Collect topics from a single source."""
@@ -51,29 +91,47 @@ class TopicCollector:
 
         return all_topics
 
-    def process_topic(self, raw: RawTopic) -> Optional[FilteredTopic]:
-        """Process a raw topic through matching and scoring."""
-        # Check for duplicate
-        existing = FilteredTopic.query.filter_by(source_id=raw.source_id).first()
-        if existing:
+    def process_topic(self, raw: RawTopic, existing_ids: set[str]) -> Optional[FilteredTopic]:
+        """Process a raw topic through matching and scoring.
+
+        Args:
+            raw: Raw topic from crawler
+            existing_ids: Set of source_ids already in database (for duplicate check)
+
+        Returns:
+            FilteredTopic if topic passes filters, None otherwise
+        """
+        # Skip duplicates (O(1) set lookup instead of DB query)
+        if raw.source_id in existing_ids:
             return None
 
-        # Competitor sources auto-included for competitive intelligence
-        is_competitor = self.is_competitor_source(raw.source)
+        # Check if source should bypass filtering
+        bypass_filter = self.should_bypass_filter(raw.source)
 
         # Match against keywords
         match_result = self.matcher.quick_match(raw.topic_text)
 
-        # Skip non-relevant unless it's a competitor source
-        if not match_result.is_relevant and not is_competitor:
+        # Skip non-relevant unless bypass is enabled
+        if not match_result.is_relevant and not bypass_filter:
             return None
 
-        # Override relevance for competitor sources
-        if is_competitor and not match_result.is_relevant:
+        # Override relevance for bypass sources
+        if bypass_filter and not match_result.is_relevant:
             match_result.is_relevant = True
-            match_result.relevance_score = 0.7  # Base relevance for competitors
-            match_result.matched_category = "competitor_intelligence"
-            match_result.reasoning = "Auto-included: competitor blog for reference"
+            match_result.relevance_score = 0.8  # High relevance for bypass sources
+            if self.is_vibe_business_source(raw.source):
+                match_result.matched_category = "vibe_business_source"
+                match_result.reasoning = "Auto-included: VIBE_BUSINESS subreddit"
+                if not match_result.topic_type:
+                    match_result.topic_type = "VIBE_BUSINESS"
+            elif self.is_search_source(raw.source):
+                match_result.matched_category = "direct_search"
+                match_result.reasoning = "Auto-included: direct keyword search result"
+                if not match_result.topic_type:
+                    match_result.topic_type = "VIBE_BUSINESS"
+            else:
+                match_result.matched_category = "competitor_intelligence"
+                match_result.reasoning = "Auto-included: competitor blog for reference"
 
         # Calculate scores
         scores = self.scorer.calculate_total_score(
@@ -84,8 +142,8 @@ class TopicCollector:
             published_at=raw.published_at,
         )
 
-        # Skip low-scoring topics (except competitors - always include for reference)
-        if scores["total_score"] < self.min_score and not is_competitor:
+        # Skip low-scoring topics (except bypass sources - always include)
+        if scores["total_score"] < self.min_score and not bypass_filter:
             return None
 
         # Create filtered topic
@@ -117,18 +175,24 @@ class TopicCollector:
         # Collect raw topics
         raw_topics = await self.collect_all(sources)
 
+        # Pre-fetch existing source_ids (single query instead of N queries)
+        existing_ids = {
+            t.source_id
+            for t in FilteredTopic.query.with_entities(FilteredTopic.source_id).all()
+        }
+
         # Process and save
         collected = len(raw_topics)
         matched = 0
         saved = 0
-        duplicates = 0
 
         for raw in raw_topics:
-            topic = self.process_topic(raw)
+            # Skip if already processed in this batch
+            if raw.source_id in existing_ids:
+                continue
 
+            topic = self.process_topic(raw, existing_ids)
             if topic is None:
-                if FilteredTopic.query.filter_by(source_id=raw.source_id).first():
-                    duplicates += 1
                 continue
 
             matched += 1
@@ -136,10 +200,13 @@ class TopicCollector:
             try:
                 db.session.add(topic)
                 db.session.commit()
+                existing_ids.add(raw.source_id)  # Track for batch dedup
                 saved += 1
             except Exception:
                 db.session.rollback()
 
+        # Duplicates = topics that were already in DB before this run
+        duplicates = sum(1 for raw in raw_topics if raw.source_id in existing_ids) - saved
         duration = (datetime.now(timezone.utc) - start).total_seconds()
 
         return {
@@ -147,6 +214,69 @@ class TopicCollector:
             "collected": collected,
             "matched": matched,
             "saved": saved,
-            "duplicates_skipped": duplicates,
+            "duplicates_skipped": max(0, duplicates),
+            "duration_seconds": round(duration, 1),
+        }
+
+    async def run_search_collection(self, queries: Optional[list[str]] = None) -> dict:
+        """Run search-based collection (bypasses relevance filtering).
+
+        Args:
+            queries: List of search queries. If None, uses default SEARCH_QUERIES from Reddit crawler.
+        """
+        from app.core.crawlers.reddit import RedditCrawler
+
+        start = datetime.now(timezone.utc)
+        crawler = RedditCrawler()
+
+        # Use provided queries or default
+        search_queries = queries or crawler.SEARCH_QUERIES
+
+        # Collect search results
+        raw_topics = []
+        for query in search_queries:
+            results = await crawler.search(query, limit=50)
+            raw_topics.extend(results)
+            print(f"Reddit search '{query}': {len(results)} results")
+
+        # Pre-fetch existing source_ids
+        existing_ids = {
+            t.source_id
+            for t in FilteredTopic.query.with_entities(FilteredTopic.source_id).all()
+        }
+
+        # Process and save (search sources bypass filtering)
+        collected = len(raw_topics)
+        matched = 0
+        saved = 0
+
+        for raw in raw_topics:
+            if raw.source_id in existing_ids:
+                continue
+
+            topic = self.process_topic(raw, existing_ids)
+            if topic is None:
+                continue
+
+            matched += 1
+
+            try:
+                db.session.add(topic)
+                db.session.commit()
+                existing_ids.add(raw.source_id)
+                saved += 1
+            except Exception:
+                db.session.rollback()
+
+        duplicates = sum(1 for raw in raw_topics if raw.source_id in existing_ids) - saved
+        duration = (datetime.now(timezone.utc) - start).total_seconds()
+
+        return {
+            "status": "completed",
+            "search_queries": search_queries,
+            "collected": collected,
+            "matched": matched,
+            "saved": saved,
+            "duplicates_skipped": max(0, duplicates),
             "duration_seconds": round(duration, 1),
         }

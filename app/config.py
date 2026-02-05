@@ -31,6 +31,14 @@ class Config:
     TOPIC_MIN_SCORE = int(os.environ.get('TOPIC_MIN_SCORE', '50'))
     TOPIC_FRESHNESS_HOURS = int(os.environ.get('TOPIC_FRESHNESS_HOURS', '72'))
 
+    # Scheduler settings
+    COLLECTION_ENABLE_SCHEDULE = os.environ.get('COLLECTION_ENABLE_SCHEDULE', 'false').lower() == 'true'
+    COLLECTION_INTERVAL_MINUTES = int(os.environ.get('COLLECTION_INTERVAL_MINUTES', '60'))
+
+    # LLM matching settings
+    USE_LLM_MATCHING = os.environ.get('USE_LLM_MATCHING', 'false').lower() == 'true'
+    LLM_MATCH_THRESHOLD = float(os.environ.get('LLM_MATCH_THRESHOLD', '0.3'))
+
 
 class DevelopmentConfig(Config):
     """Development configuration."""

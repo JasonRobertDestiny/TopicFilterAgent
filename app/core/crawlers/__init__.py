@@ -8,9 +8,8 @@ from app.core.crawlers.devto import DevToCrawler
 from app.core.crawlers.blog import BlogCrawler
 from app.core.crawlers.news import NewsAPICrawler
 from app.core.crawlers.trends import TrendsCrawler
-from app.core.crawlers.manus import ManusCrawler
-from app.core.crawlers.cursor import CursorCrawler
-from app.core.crawlers.lovable import LovableCrawler
+from app.core.crawlers.html_blog import ManusCrawler, CursorCrawler, LovableCrawler
+from app.core.crawlers.producthunt import ProductHuntCrawler
 
 
 # Registry of available crawlers with metadata
@@ -81,6 +80,12 @@ CRAWLER_REGISTRY = {
         "frequency": "daily",
         "priority": 2,
     },
+    "producthunt": {
+        "class": ProductHuntCrawler,
+        "name": "Product Hunt",
+        "frequency": "daily",
+        "priority": 2,
+    },
 }
 
 
@@ -133,6 +138,7 @@ __all__ = [
     'ManusCrawler',
     'CursorCrawler',
     'LovableCrawler',
+    'ProductHuntCrawler',
     'CRAWLER_REGISTRY',
     'get_crawler',
     'get_all_crawlers',

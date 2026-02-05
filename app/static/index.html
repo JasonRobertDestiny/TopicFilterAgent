@@ -3,321 +3,305 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Topic Filter | Signal Curator</title>
+    <title>Topic Filter Agent | Intelligence Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Warm Parchment Palette */
-            --bg-canvas: #FAF8F5;
-            --bg-warm: #F5F2ED;
-            --bg-card: #FFFFFF;
-            --bg-card-hover: #FFFFFE;
+            /* Color System - Teal Primary */
+            --primary: #0d9488;
+            --primary-hover: #0f766e;
+            --primary-light: #14b8a6;
+            --primary-dim: rgba(13, 148, 136, 0.1);
 
-            /* Text - warm navy, not harsh black */
-            --text-primary: #2D3142;
-            --text-secondary: #4F5366;
-            --text-muted: #8D91A0;
-            --text-light: #B8BBC7;
+            /* Status Colors */
+            --success: #22c55e;
+            --success-dim: rgba(34, 197, 94, 0.1);
+            --warning: #f59e0b;
+            --warning-dim: rgba(245, 158, 11, 0.1);
+            --danger: #ef4444;
+            --danger-dim: rgba(239, 68, 68, 0.1);
+            --info: #3b82f6;
+            --info-dim: rgba(59, 130, 246, 0.1);
 
-            /* Accent - Terracotta (memorable, not typical blue) */
-            --accent-primary: #E07A5F;
-            --accent-primary-soft: #FCEEE9;
-            --accent-primary-glow: rgba(224, 122, 95, 0.15);
+            /* Neutral Palette */
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
 
-            /* Semantic */
-            --accent-success: #81B29A;
-            --accent-success-soft: #E8F4ED;
-            --accent-warning: #F2CC8F;
-            --accent-warning-soft: #FDF6E7;
-            --accent-danger: #E07A5F;
-            --accent-danger-soft: #FCEEE9;
+            /* Text */
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
 
-            /* Muted accents for sources */
-            --source-hn: #FF6B35;
-            --source-reddit: #FF4500;
-            --source-github: #6E7681;
-            --source-devto: #3B49DF;
-            --source-blog: #E07A5F;
-
-            /* Shadows - warm tinted */
-            --shadow-sm: 0 1px 3px rgba(45, 49, 66, 0.04), 0 1px 2px rgba(45, 49, 66, 0.06);
-            --shadow-md: 0 4px 12px rgba(45, 49, 66, 0.06), 0 2px 6px rgba(45, 49, 66, 0.04);
-            --shadow-lg: 0 12px 32px rgba(45, 49, 66, 0.08), 0 4px 12px rgba(45, 49, 66, 0.04);
-            --shadow-xl: 0 24px 48px rgba(45, 49, 66, 0.12), 0 8px 24px rgba(45, 49, 66, 0.06);
-            --shadow-glow: 0 0 40px rgba(224, 122, 95, 0.12);
-
-            /* Borders */
-            --border-subtle: rgba(45, 49, 66, 0.06);
-            --border-light: rgba(45, 49, 66, 0.08);
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
 
             /* Spacing & Radius */
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 24px;
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
         }
 
-        * {
+        *, *::before, *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-canvas);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-page);
             color: var(--text-primary);
-            line-height: 1.6;
+            line-height: 1.5;
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
         }
 
-        /* Subtle texture overlay */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-            opacity: 0.02;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* Layout */
-        .app-container {
-            position: relative;
-            max-width: 1320px;
+        /* App Container */
+        .app {
+            max-width: 1400px;
             margin: 0 auto;
-            padding: 32px 40px;
-            z-index: 1;
+            padding: 24px 32px;
         }
 
-        /* Header - Editorial style */
+        /* Header */
         .header {
             display: flex;
-            align-items: flex-end;
+            align-items: center;
             justify-content: space-between;
-            padding: 24px 0 40px;
-            border-bottom: 1px solid var(--border-subtle);
-            margin-bottom: 40px;
-            animation: fadeSlideDown 0.6s ease-out;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
         }
 
-        @keyframes fadeSlideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .logo-section {
+        .brand {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 16px;
         }
 
-        .logo-mark {
-            width: 52px;
-            height: 52px;
-            background: linear-gradient(135deg, var(--accent-primary) 0%, #C65D45 100%);
-            border-radius: var(--radius-md);
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: var(--shadow-md), 0 0 0 4px var(--accent-primary-soft);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .logo-mark:hover {
-            transform: scale(1.05) rotate(-2deg);
-            box-shadow: var(--shadow-lg), 0 0 0 6px var(--accent-primary-soft);
-        }
-
-        .logo-mark svg {
-            width: 28px;
-            height: 28px;
             color: white;
         }
 
-        .logo-text {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+        .brand-icon svg {
+            width: 24px;
+            height: 24px;
         }
 
-        .logo-text h1 {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 28px;
-            font-weight: 600;
+        .brand-text h1 {
+            font-size: 20px;
+            font-weight: 700;
             color: var(--text-primary);
             letter-spacing: -0.02em;
-            line-height: 1.1;
         }
 
-        .logo-text span {
+        .brand-text span {
             font-size: 13px;
             color: var(--text-muted);
-            font-weight: 500;
-            letter-spacing: 0.02em;
         }
 
         .header-actions {
             display: flex;
-            align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: 600;
+            padding: 10px 18px;
             font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
             border-radius: var(--radius-md);
             border: none;
             cursor: pointer;
-            transition: all 0.25s ease;
-            position: relative;
-            overflow: hidden;
+            transition: all 0.15s ease;
+            white-space: nowrap;
         }
 
-        .btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-
-        .btn:hover::before {
-            opacity: 1;
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--accent-primary) 0%, #C65D45 100%);
+            background: var(--primary);
             color: white;
-            box-shadow: var(--shadow-sm), 0 2px 8px var(--accent-primary-glow);
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md), 0 4px 16px var(--accent-primary-glow);
-        }
-
-        .btn-primary:active {
-            transform: translateY(0);
+            background: var(--primary-hover);
         }
 
         .btn-secondary {
             background: var(--bg-card);
             color: var(--text-secondary);
-            border: 1px solid var(--border-light);
-            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
         }
 
         .btn-secondary:hover {
-            background: var(--bg-warm);
-            border-color: var(--border-subtle);
-            transform: translateY(-1px);
+            background: var(--bg-elevated);
+            border-color: var(--border-strong);
         }
 
         .btn-success {
-            background: linear-gradient(135deg, var(--accent-success) 0%, #6A9C82 100%);
+            background: var(--success);
             color: white;
         }
 
         .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md), 0 4px 12px rgba(129, 178, 154, 0.25);
+            background: #16a34a;
         }
 
         .btn-danger {
-            background: var(--accent-danger-soft);
-            color: var(--accent-danger);
-        }
-
-        .btn-danger:hover {
-            background: var(--accent-danger);
+            background: var(--danger);
             color: white;
         }
 
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none !important;
+        .btn-danger:hover {
+            background: #dc2626;
         }
 
-        /* Stats Row - Elegant typography display */
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-elevated);
+        }
+
+        .btn-icon {
+            padding: 10px;
+        }
+
+        /* Stats Row */
         .stats-row {
-            display: flex;
-            gap: 48px;
-            margin-bottom: 36px;
-            padding: 28px 32px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
             background: var(--bg-card);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-subtle);
-            animation: fadeSlideUp 0.6s ease-out 0.1s both;
-        }
-
-        @keyframes fadeSlideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .stat-item {
+            border-radius: var(--radius-lg);
+            padding: 20px;
             display: flex;
-            align-items: baseline;
-            gap: 12px;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-icon.total { background: var(--primary-dim); color: var(--primary); }
+        .stat-icon.pending { background: var(--warning-dim); color: var(--warning); }
+        .stat-icon.approved { background: var(--success-dim); color: var(--success); }
+        .stat-icon.rejected { background: var(--danger-dim); color: var(--danger); }
+        .stat-icon.sources { background: var(--info-dim); color: var(--info); }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
         }
 
         .stat-value {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 42px;
-            font-weight: 600;
-            line-height: 1;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
             letter-spacing: -0.02em;
         }
 
-        .stat-item.total .stat-value { color: var(--text-primary); }
-        .stat-item.pending .stat-value { color: var(--accent-warning); }
-        .stat-item.approved .stat-value { color: var(--accent-success); }
-        .stat-item.rejected .stat-value { color: var(--accent-danger); }
-
         .stat-label {
             font-size: 13px;
-            font-weight: 500;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+            font-weight: 500;
         }
 
-        .stat-divider {
-            width: 1px;
-            height: 40px;
-            background: var(--border-subtle);
-            align-self: center;
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-elevated);
+            padding: 4px;
+            border-radius: var(--radius-lg);
+            width: fit-content;
+            margin-bottom: 24px;
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .nav-tab svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
         }
 
         /* Filter Bar */
@@ -325,333 +309,246 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            margin-bottom: 28px;
-            padding: 16px 24px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 16px 20px;
             background: var(--bg-card);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-subtle);
-            flex-wrap: wrap;
-            animation: fadeSlideUp 0.6s ease-out 0.2s both;
+            border: 1px solid var(--border);
         }
 
         .filter-group {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .filter-label {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 500;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
         }
 
         .filter-select {
-            padding: 10px 36px 10px 14px;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-sm);
-            background: var(--bg-canvas);
-            color: var(--text-primary);
-            font-size: 14px;
+            padding: 8px 12px;
+            padding-right: 32px;
             font-family: inherit;
-            font-weight: 500;
+            font-size: 13px;
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238D91A0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 12px center;
-            transition: all 0.2s ease;
-        }
-
-        .filter-select:hover {
-            border-color: var(--accent-primary);
+            background-position: right 8px center;
+            min-width: 120px;
         }
 
         .filter-select:focus {
             outline: none;
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px var(--accent-primary-soft);
+            border-color: var(--primary);
         }
 
-        .search-wrapper {
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             flex: 1;
-            min-width: 240px;
-            position: relative;
+            min-width: 200px;
+            max-width: 320px;
+            margin-left: auto;
         }
 
-        .search-input {
-            width: 100%;
-            padding: 12px 16px 12px 44px;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-md);
-            background: var(--bg-canvas);
-            color: var(--text-primary);
-            font-size: 14px;
+        .search-box svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
             font-family: inherit;
-            transition: all 0.2s ease;
-        }
-
-        .search-input::placeholder {
-            color: var(--text-light);
-        }
-
-        .search-input:focus {
+            font-size: 14px;
+            color: var(--text-primary);
             outline: none;
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px var(--accent-primary-soft);
-            background: var(--bg-card);
         }
 
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-light);
-            pointer-events: none;
+        .search-box input::placeholder {
+            color: var(--text-muted);
         }
 
         /* Batch Actions */
-        .batch-actions {
-            display: flex;
+        .batch-bar {
+            display: none;
             align-items: center;
             gap: 12px;
-            padding: 14px 20px;
-            background: linear-gradient(135deg, var(--accent-primary-soft) 0%, #FDF5F2 100%);
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
             border-radius: var(--radius-md);
-            border: 1px solid rgba(224, 122, 95, 0.15);
-            margin-bottom: 20px;
-            opacity: 0;
-            transform: translateY(-10px) scale(0.98);
-            transition: all 0.3s ease;
-            pointer-events: none;
+            margin-bottom: 16px;
         }
 
-        .batch-actions.visible {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
+        .batch-bar.visible {
+            display: flex;
         }
 
         .batch-count {
             font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-right: auto;
+        }
+
+        .batch-count span {
+            color: var(--primary);
             font-weight: 600;
-            color: var(--accent-primary);
         }
 
         /* Topic List */
         .topic-list {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 12px;
         }
 
-        /* Topic Card - Paper-like feel */
         .topic-card {
-            background: var(--bg-card);
-            border-radius: var(--radius-lg);
-            padding: 24px 28px;
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-sm);
             display: grid;
-            grid-template-columns: 28px 1fr auto;
-            gap: 24px;
-            align-items: start;
-            cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            animation: cardReveal 0.5s ease-out both;
-            position: relative;
-        }
-
-        .topic-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            background: linear-gradient(135deg, var(--accent-primary-soft) 0%, transparent 100%);
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            pointer-events: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
         }
-
-        @keyframes cardReveal {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .topic-card:nth-child(1) { animation-delay: 0.05s; }
-        .topic-card:nth-child(2) { animation-delay: 0.1s; }
-        .topic-card:nth-child(3) { animation-delay: 0.15s; }
-        .topic-card:nth-child(4) { animation-delay: 0.2s; }
-        .topic-card:nth-child(5) { animation-delay: 0.25s; }
-        .topic-card:nth-child(6) { animation-delay: 0.3s; }
-        .topic-card:nth-child(7) { animation-delay: 0.35s; }
-        .topic-card:nth-child(8) { animation-delay: 0.4s; }
-        .topic-card:nth-child(9) { animation-delay: 0.45s; }
-        .topic-card:nth-child(10) { animation-delay: 0.5s; }
 
         .topic-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-            border-color: rgba(224, 122, 95, 0.2);
-        }
-
-        .topic-card:hover::before {
-            opacity: 1;
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-sm);
         }
 
         .topic-card.selected {
-            border-color: var(--accent-primary);
-            box-shadow: var(--shadow-md), 0 0 0 3px var(--accent-primary-soft);
+            border-color: var(--primary);
+            background: var(--primary-dim);
         }
 
-        .topic-card.selected::before {
-            opacity: 1;
+        .topic-card.focused {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-dim);
         }
 
         /* Checkbox */
-        .topic-checkbox {
-            width: 22px;
-            height: 22px;
-            border: 2px solid var(--border-light);
-            border-radius: 6px;
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-strong);
+            border-radius: 4px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-top: 3px;
-            position: relative;
-            z-index: 2;
         }
 
-        .topic-checkbox:hover {
-            border-color: var(--accent-primary);
-            background: var(--accent-primary-soft);
+        .checkbox:hover {
+            border-color: var(--primary);
         }
 
-        .topic-checkbox.checked {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
+        .checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
         }
 
-        .topic-checkbox.checked::after {
+        .checkbox.checked::after {
             content: '';
             width: 6px;
             height: 10px;
-            border: solid white;
-            border-width: 0 2.5px 2.5px 0;
-            transform: rotate(45deg);
-            margin-bottom: 2px;
+            border: 2px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg) translateY(-1px);
         }
 
-        /* Topic Content */
-        .topic-content {
+        /* Topic Body */
+        .topic-body {
             min-width: 0;
-            position: relative;
-            z-index: 2;
         }
 
         .topic-title {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 18px;
+            font-size: 15px;
             font-weight: 500;
             color: var(--text-primary);
-            margin-bottom: 12px;
-            line-height: 1.45;
-            letter-spacing: -0.01em;
+            line-height: 1.5;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .topic-meta {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
-        .topic-tag {
+        /* Badges */
+        .badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            transition: transform 0.2s ease;
-        }
-
-        .topic-tag:hover {
-            transform: scale(1.05);
-        }
-
-        .topic-tag.source-hn {
-            background: rgba(255, 107, 53, 0.1);
-            color: var(--source-hn);
-        }
-        .topic-tag.source-reddit {
-            background: rgba(255, 69, 0, 0.1);
-            color: var(--source-reddit);
-        }
-        .topic-tag.source-github {
-            background: rgba(110, 118, 129, 0.1);
-            color: var(--source-github);
-        }
-        .topic-tag.source-devto {
-            background: rgba(59, 73, 223, 0.1);
-            color: var(--source-devto);
-        }
-        .topic-tag.source-blog {
-            background: var(--accent-primary-soft);
-            color: var(--source-blog);
-        }
-
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 20px;
+            padding: 4px 10px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
+            border-radius: 100px;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
         }
 
-        .status-badge.pending {
-            background: var(--accent-warning-soft);
-            color: #B8860B;
+        .badge-source {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
         }
 
-        .status-badge.approved {
-            background: var(--accent-success-soft);
-            color: #2E7D4A;
+        .badge-source.hn { background: #ff6600; color: white; }
+        .badge-source.reddit { background: #ff4500; color: white; }
+        .badge-source.github { background: #24292f; color: white; }
+        .badge-source.devto { background: #0a0a0a; color: white; }
+        .badge-source.blog { background: #8b5cf6; color: white; }
+        .badge-source.producthunt { background: #da552f; color: white; }
+
+        .badge-type {
+            background: var(--primary-dim);
+            color: var(--primary);
         }
 
-        .status-badge.rejected {
-            background: var(--accent-danger-soft);
-            color: #B8544A;
-        }
+        .badge-status.pending { background: var(--warning-dim); color: var(--warning); }
+        .badge-status.approved { background: var(--success-dim); color: var(--success); }
+        .badge-status.rejected { background: var(--danger-dim); color: var(--danger); }
 
         .topic-stat {
-            font-size: 13px;
-            color: var(--text-muted);
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 5px;
-            font-weight: 500;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
         }
 
         .topic-stat svg {
-            width: 15px;
-            height: 15px;
-            opacity: 0.6;
+            width: 14px;
+            height: 14px;
         }
 
         /* Score Ring */
@@ -659,15 +556,13 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
-            position: relative;
-            z-index: 2;
+            gap: 10px;
         }
 
         .score-ring {
             position: relative;
-            width: 72px;
-            height: 72px;
+            width: 56px;
+            height: 56px;
         }
 
         .score-ring svg {
@@ -678,88 +573,66 @@
 
         .score-ring-bg {
             fill: none;
-            stroke: var(--bg-warm);
-            stroke-width: 5;
+            stroke: var(--bg-elevated);
+            stroke-width: 4;
         }
 
         .score-ring-progress {
             fill: none;
-            stroke-width: 5;
+            stroke-width: 4;
             stroke-linecap: round;
-            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: stroke-dashoffset 0.5s ease;
         }
 
-        .score-ring-progress.high {
-            stroke: url(#gradient-high);
-        }
-        .score-ring-progress.medium {
-            stroke: url(#gradient-medium);
-        }
-        .score-ring-progress.low {
-            stroke: url(#gradient-low);
-        }
+        .score-ring-progress.high { stroke: var(--success); }
+        .score-ring-progress.medium { stroke: var(--warning); }
+        .score-ring-progress.low { stroke: var(--danger); }
 
         .score-value {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 20px;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
             font-weight: 600;
             color: var(--text-primary);
         }
 
+        /* Action Buttons */
         .topic-actions {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
 
         .action-btn {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border: none;
             border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.25s ease;
-            position: relative;
-            overflow: hidden;
+            transition: all 0.15s ease;
         }
 
-        .action-btn::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: currentColor;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-        }
-
-        .action-btn.approve {
-            background: var(--accent-success-soft);
-            color: var(--accent-success);
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
         }
 
         .action-btn.approve:hover {
-            background: var(--accent-success);
-            color: white;
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(129, 178, 154, 0.35);
-        }
-
-        .action-btn.reject {
-            background: var(--accent-danger-soft);
-            color: var(--accent-danger);
+            background: var(--success-dim);
+            color: var(--success);
         }
 
         .action-btn.reject:hover {
-            background: var(--accent-danger);
-            color: white;
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(224, 122, 95, 0.35);
+            background: var(--danger-dim);
+            color: var(--danger);
         }
 
         /* Pagination */
@@ -767,58 +640,509 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            margin-top: 32px;
-            padding: 20px;
+            gap: 6px;
+            margin-top: 24px;
         }
 
         .page-btn {
-            width: 44px;
-            height: 44px;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-sm);
             background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
             color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Cluster Controls */
+        .cluster-controls {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .cluster-controls h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .cluster-controls h3 svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .control-input {
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--text-primary);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .control-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-wrapper input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .range-wrapper input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .range-value {
+            font-family: 'JetBrains Mono', monospace;
             font-size: 14px;
             font-weight: 600;
-            font-family: inherit;
+            color: var(--primary);
+            min-width: 32px;
+            text-align: right;
+        }
+
+        /* Cluster Results */
+        .cluster-results {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cluster-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.15s ease;
+        }
+
+        .cluster-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .cluster-card.expanded {
+            box-shadow: var(--shadow-md);
+        }
+
+        .cluster-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            cursor: pointer;
+        }
+
+        .cluster-number {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .cluster-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cluster-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .cluster-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .cluster-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .cluster-count {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .cluster-count svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cluster-expand {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: none;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
-        .page-btn:hover:not(:disabled) {
-            border-color: var(--accent-primary);
-            color: var(--accent-primary);
-            transform: translateY(-2px);
+        .cluster-expand svg {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.2s ease;
         }
 
-        .page-btn.active {
-            background: var(--accent-primary);
-            border-color: var(--accent-primary);
+        .cluster-card.expanded .cluster-expand svg {
+            transform: rotate(180deg);
+        }
+
+        /* Cluster Body (hidden by default) */
+        .cluster-body {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cluster-card.expanded .cluster-body {
+            display: block;
+            padding-top: 20px;
+        }
+
+        /* Cluster Insights */
+        .cluster-insights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .cluster-insight-card {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .cluster-insight-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .cluster-insight-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* Cluster Questions */
+        .cluster-questions {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .cluster-questions-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .cluster-questions-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cluster-questions-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .cluster-questions-list li::before {
+            content: '?';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: var(--warning-dim);
+            color: var(--warning);
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* Cluster Angle */
+        .cluster-angle {
+            background: var(--primary-dim);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .cluster-angle-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .cluster-angle-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* Cluster Sources */
+        .cluster-sources {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .cluster-source {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+        }
+
+        .cluster-source-score {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 32px;
+        }
+
+        .cluster-source-title {
+            flex: 1;
+            font-size: 14px;
+            min-width: 0;
+        }
+
+        .cluster-source-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .cluster-source-link:hover {
+            color: var(--primary);
+        }
+
+        /* Content Value Badge */
+        .content-value-badge {
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .content-value-badge.high {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
             color: white;
-            box-shadow: var(--shadow-sm);
         }
 
-        .page-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
+        .content-value-badge.medium {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .content-value-badge.low {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+        }
+
+        /* Copy DR Prompt Button */
+        .cluster-copy-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cluster-copy-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .cluster-copy-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+
+        .cluster-copy-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+        }
+
+        .empty-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 20px;
+            background: var(--bg-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .empty-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
         }
 
         /* Modal */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(45, 49, 66, 0.4);
-            backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.35s ease;
+            transition: all 0.2s ease;
             z-index: 1000;
         }
 
@@ -831,12 +1155,12 @@
             background: var(--bg-card);
             border-radius: var(--radius-xl);
             width: 92%;
-            max-width: 640px;
-            max-height: 88vh;
+            max-width: 600px;
+            max-height: 85vh;
             overflow: hidden;
-            box-shadow: var(--shadow-xl);
-            transform: scale(0.92) translateY(20px);
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95) translateY(16px);
+            transition: all 0.2s ease;
         }
 
         .modal-overlay.visible .modal {
@@ -844,52 +1168,49 @@
         }
 
         .modal-header {
-            padding: 28px 32px 24px;
-            border-bottom: 1px solid var(--border-subtle);
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            gap: 20px;
+            gap: 16px;
         }
 
         .modal-title {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 22px;
+            font-size: 16px;
             font-weight: 600;
             color: var(--text-primary);
             line-height: 1.4;
-            letter-spacing: -0.01em;
         }
 
         .modal-close {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             border: none;
-            background: var(--bg-warm);
+            background: var(--bg-elevated);
             border-radius: var(--radius-sm);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--text-muted);
-            transition: all 0.2s ease;
             flex-shrink: 0;
+            transition: all 0.15s ease;
         }
 
         .modal-close:hover {
-            background: var(--accent-danger-soft);
-            color: var(--accent-danger);
-            transform: rotate(90deg);
+            background: var(--danger-dim);
+            color: var(--danger);
         }
 
         .modal-body {
-            padding: 28px 32px;
+            padding: 20px 24px;
             overflow-y: auto;
-            max-height: calc(88vh - 200px);
+            max-height: calc(85vh - 160px);
         }
 
         .detail-section {
-            margin-bottom: 28px;
+            margin-bottom: 20px;
         }
 
         .detail-section:last-child {
@@ -898,144 +1219,143 @@
 
         .detail-label {
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 600;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin-bottom: 10px;
-        }
-
-        .detail-value {
-            font-size: 15px;
-            color: var(--text-primary);
-            line-height: 1.7;
-        }
-
-        .detail-link {
-            color: var(--accent-primary);
-            text-decoration: none;
-            word-break: break-all;
-            transition: color 0.2s ease;
-        }
-
-        .detail-link:hover {
-            color: #C65D45;
-            text-decoration: underline;
-        }
-
-        /* Score Breakdown */
-        .score-breakdown {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        .score-item {
-            background: var(--bg-warm);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            text-align: center;
-            transition: transform 0.2s ease;
-        }
-
-        .score-item:hover {
-            transform: translateY(-2px);
-        }
-
-        .score-item-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.04em;
             margin-bottom: 8px;
         }
 
+        .detail-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .detail-link {
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .detail-link:hover {
+            text-decoration: underline;
+        }
+
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .score-item {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .score-item-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
         .score-item-value {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
             font-weight: 600;
         }
 
-        .score-item.relevance .score-item-value { color: var(--accent-primary); }
-        .score-item.trend .score-item-value { color: var(--source-devto); }
-        .score-item.freshness .score-item-value { color: var(--accent-success); }
+        .score-item.relevance .score-item-value { color: var(--primary); }
+        .score-item.trend .score-item-value { color: var(--warning); }
+        .score-item.freshness .score-item-value { color: var(--success); }
 
         .modal-footer {
-            padding: 20px 32px 24px;
-            border-top: 1px solid var(--border-subtle);
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
             display: flex;
-            gap: 12px;
+            gap: 10px;
             justify-content: flex-end;
         }
 
-        /* Toast Notifications */
+        .kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 18px;
+            padding: 0 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            margin-left: 6px;
+        }
+
+        /* Toast */
         .toast-container {
             position: fixed;
-            bottom: 28px;
-            right: 28px;
+            bottom: 24px;
+            right: 24px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             z-index: 2000;
         }
 
         .toast {
-            padding: 16px 22px;
+            padding: 14px 18px;
             border-radius: var(--radius-md);
-            box-shadow: var(--shadow-lg);
             display: flex;
             align-items: center;
-            gap: 14px;
-            animation: toastSlide 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            min-width: 300px;
+            gap: 12px;
+            animation: toastSlide 0.3s ease;
+            min-width: 260px;
+            box-shadow: var(--shadow-lg);
         }
 
         @keyframes toastSlide {
-            from {
-                transform: translateX(120%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
 
-        .toast.success {
-            background: linear-gradient(135deg, var(--accent-success) 0%, #6A9C82 100%);
-            color: white;
-        }
+        .toast.success { background: var(--success); color: white; }
+        .toast.error { background: var(--danger); color: white; }
+        .toast.info { background: var(--primary); color: white; }
+        .toast.warning { background: var(--warning); color: white; }
 
-        .toast.error {
-            background: linear-gradient(135deg, var(--accent-danger) 0%, #C65D45 100%);
-            color: white;
-        }
-
-        .toast.info {
-            background: linear-gradient(135deg, var(--accent-primary) 0%, #C65D45 100%);
-            color: white;
+        .toast svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
         }
 
         .toast-message {
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 500;
         }
 
-        /* Loading Overlay */
+        /* Loading */
         .loading-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(250, 248, 245, 0.92);
+            background: rgba(248, 250, 252, 0.9);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 16px;
             z-index: 3000;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
 
         .loading-overlay.visible {
@@ -1044,12 +1364,12 @@
         }
 
         .spinner {
-            width: 52px;
-            height: 52px;
-            border: 4px solid var(--bg-warm);
-            border-top-color: var(--accent-primary);
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--bg-elevated);
+            border-top-color: var(--primary);
             border-radius: 50%;
-            animation: spin 0.9s linear infinite;
+            animation: spin 0.7s linear infinite;
         }
 
         @keyframes spin {
@@ -1057,180 +1377,375 @@
         }
 
         .loading-text {
-            font-size: 15px;
+            font-size: 14px;
             color: var(--text-secondary);
             font-weight: 500;
         }
 
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 80px 24px;
-            animation: fadeSlideUp 0.6s ease-out;
+        /* Shortcuts Modal */
+        .shortcuts-modal .modal {
+            max-width: 420px;
         }
 
-        .empty-icon {
-            width: 88px;
-            height: 88px;
-            margin: 0 auto 24px;
-            background: var(--bg-warm);
-            border-radius: 50%;
+        .shortcuts-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .shortcut-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            color: var(--text-light);
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
         }
 
-        .empty-title {
-            font-family: 'Crimson Pro', Georgia, serif;
-            font-size: 22px;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 10px;
+        .shortcut-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
         }
 
-        .empty-desc {
-            font-size: 15px;
-            color: var(--text-muted);
-            margin-bottom: 28px;
+        .shortcut-keys {
+            display: flex;
+            gap: 4px;
+        }
+
+        .shortcut-keys .kbd {
+            margin: 0;
+            background: var(--bg-card);
+            color: var(--primary);
         }
 
         /* Responsive */
         @media (max-width: 1024px) {
             .stats-row {
-                gap: 32px;
+                grid-template-columns: repeat(3, 1fr);
             }
-            .stat-value {
-                font-size: 36px;
+
+            .controls-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
 
         @media (max-width: 768px) {
-            .app-container {
-                padding: 20px;
+            .app {
+                padding: 16px;
             }
 
             .header {
                 flex-direction: column;
-                gap: 20px;
+                gap: 16px;
                 align-items: flex-start;
-                padding-bottom: 28px;
-            }
-
-            .header-actions {
-                width: 100%;
-            }
-
-            .header-actions .btn {
-                flex: 1;
-                justify-content: center;
             }
 
             .stats-row {
-                flex-wrap: wrap;
-                gap: 20px 40px;
-                padding: 24px;
-            }
-
-            .stat-divider {
-                display: none;
-            }
-
-            .stat-item {
-                min-width: 40%;
+                grid-template-columns: repeat(2, 1fr);
             }
 
             .filter-bar {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 12px;
             }
 
-            .filter-group {
-                width: 100%;
-            }
-
-            .filter-select {
-                flex: 1;
-            }
-
-            .search-wrapper {
-                width: 100%;
+            .search-box {
+                max-width: none;
+                margin-left: 0;
             }
 
             .topic-card {
                 grid-template-columns: 1fr;
-                gap: 20px;
-                padding: 20px;
+                gap: 12px;
             }
 
-            .topic-checkbox {
+            .checkbox {
                 position: absolute;
-                top: 20px;
+                top: 16px;
                 left: 20px;
             }
 
-            .topic-content {
-                padding-left: 40px;
+            .topic-body {
+                padding-left: 36px;
             }
 
             .topic-score {
                 flex-direction: row;
                 justify-content: space-between;
-                width: 100%;
-                padding-left: 40px;
+                padding-left: 36px;
+            }
+
+            .controls-grid {
+                grid-template-columns: 1fr;
             }
 
             .score-breakdown {
                 grid-template-columns: 1fr;
             }
+
+            .kbd {
+                display: none;
+            }
         }
 
-        /* SVG Gradients for score rings */
-        .svg-defs {
-            position: absolute;
-            width: 0;
-            height: 0;
+        /* Article Writer Styles */
+        .writer-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+            min-height: 600px;
+        }
+
+        .writer-topics {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .writer-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .writer-section-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .writer-section-header h3 svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .writer-topic-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .writer-topic-item {
+            padding: 12px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid transparent;
+        }
+
+        .writer-topic-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .writer-topic-item.selected {
+            border-color: var(--primary);
+            background: var(--primary-dim);
+        }
+
+        .writer-topic-item.generating {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .writer-topic-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .writer-topic-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .writer-topic-meta svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .writer-editor {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .char-count.warning {
+            color: var(--warning);
+        }
+
+        .char-count.danger {
+            color: var(--danger);
+        }
+
+        .article-content {
+            flex: 1;
+            min-height: 300px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .article-content .empty-state {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback-section {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .feedback-header span {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .quick-feedbacks {
+            display: flex;
+            gap: 6px;
+        }
+
+        .quick-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .quick-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        .feedback-input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .feedback-input-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            background: var(--bg-card);
+        }
+
+        .feedback-input-row input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .article-actions {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .empty-state.small {
+            padding: 40px 20px;
+        }
+
+        .empty-state.small p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 1024px) {
+            .writer-container {
+                grid-template-columns: 1fr;
+            }
+
+            .writer-topics {
+                max-height: 300px;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- SVG Gradient Definitions -->
-    <svg class="svg-defs">
-        <defs>
-            <linearGradient id="gradient-high" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#81B29A"/>
-                <stop offset="100%" stop-color="#5A9A7A"/>
-            </linearGradient>
-            <linearGradient id="gradient-medium" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#F2CC8F"/>
-                <stop offset="100%" stop-color="#E5B86F"/>
-            </linearGradient>
-            <linearGradient id="gradient-low" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#E07A5F"/>
-                <stop offset="100%" stop-color="#C65D45"/>
-            </linearGradient>
-        </defs>
-    </svg>
-
-    <div class="app-container">
+    <div class="app">
         <!-- Header -->
         <header class="header">
-            <div class="logo-section">
-                <div class="logo-mark">
+            <div class="brand">
+                <div class="brand-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                        <polyline points="2 17 12 22 22 17"/>
-                        <polyline points="2 12 12 17 22 12"/>
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                     </svg>
                 </div>
-                <div class="logo-text">
-                    <h1>Topic Filter</h1>
-                    <span>Signal Curator for SEO</span>
+                <div class="brand-text">
+                    <h1>Topic Filter Agent</h1>
+                    <span>Intelligence Dashboard</span>
                 </div>
             </div>
             <div class="header-actions">
+                <button class="btn btn-ghost btn-icon" onclick="toggleShortcuts()" title="Keyboard Shortcuts">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h12"/>
+                    </svg>
+                </button>
                 <button class="btn btn-secondary" onclick="exportTopics()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1251,95 +1766,399 @@
 
         <!-- Stats Row -->
         <div class="stats-row">
-            <div class="stat-item total">
-                <span class="stat-value" id="statTotal">0</span>
-                <span class="stat-label">Signals</span>
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 20V10"/>
+                        <path d="M18 20V4"/>
+                        <path d="M6 20v-4"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="statTotal">0</span>
+                    <span class="stat-label">Total Topics</span>
+                </div>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item pending">
-                <span class="stat-value" id="statPending">0</span>
-                <span class="stat-label">Pending</span>
+            <div class="stat-card">
+                <div class="stat-icon pending">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="statPending">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item approved">
-                <span class="stat-value" id="statApproved">0</span>
-                <span class="stat-label">Approved</span>
+            <div class="stat-card">
+                <div class="stat-icon approved">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="statApproved">0</span>
+                    <span class="stat-label">Approved</span>
+                </div>
             </div>
-            <div class="stat-divider"></div>
-            <div class="stat-item rejected">
-                <span class="stat-value" id="statRejected">0</span>
-                <span class="stat-label">Rejected</span>
+            <div class="stat-card">
+                <div class="stat-icon rejected">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="15" y1="9" x2="9" y2="15"/>
+                        <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="statRejected">0</span>
+                    <span class="stat-label">Rejected</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon sources">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="statSources">10</span>
+                    <span class="stat-label">Sources</span>
+                </div>
             </div>
         </div>
 
-        <!-- Filter Bar -->
-        <div class="filter-bar">
-            <div class="filter-group">
-                <span class="filter-label">Status</span>
-                <select class="filter-select" id="filterStatus" onchange="loadTopics()">
-                    <option value="">All</option>
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <span class="filter-label">Source</span>
-                <select class="filter-select" id="filterSource" onchange="loadTopics()">
-                    <option value="">All Sources</option>
-                    <option value="hn">Hacker News</option>
-                    <option value="reddit">Reddit</option>
-                    <option value="github">GitHub</option>
-                    <option value="devto">Dev.to</option>
-                    <option value="blog">Blogs</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <span class="filter-label">Sort</span>
-                <select class="filter-select" id="filterSort" onchange="loadTopics()">
-                    <option value="created_at">Newest</option>
-                    <option value="score">Score</option>
-                    <option value="engagement">Engagement</option>
-                </select>
-            </div>
-            <div class="search-wrapper">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.35-4.35"/>
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="list" onclick="switchTab('list')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
                 </svg>
-                <input type="text" class="search-input" id="searchInput" placeholder="Search topics..." onkeyup="debounceSearch()">
-            </div>
-        </div>
-
-        <!-- Batch Actions -->
-        <div class="batch-actions" id="batchActions">
-            <span class="batch-count"><span id="selectedCount">0</span> selected</span>
-            <button class="btn btn-success" onclick="batchApprove()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <polyline points="20 6 9 17 4 12"/>
-                </svg>
-                Approve
+                Topic List
             </button>
-            <button class="btn btn-danger" onclick="batchReject()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
+            <button class="nav-tab" data-tab="cluster" onclick="switchTab('cluster')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <circle cx="19" cy="5" r="2"/>
+                    <circle cx="5" cy="5" r="2"/>
+                    <circle cx="19" cy="19" r="2"/>
+                    <circle cx="5" cy="19" r="2"/>
+                    <line x1="12" y1="9" x2="12" y2="3"/>
+                    <line x1="14.5" y1="13.5" x2="17.5" y2="17.5"/>
+                    <line x1="9.5" y1="13.5" x2="6.5" y2="17.5"/>
                 </svg>
-                Reject
+                Topic Clusters
             </button>
-            <button class="btn btn-secondary" onclick="clearSelection()">Clear</button>
+            <button class="nav-tab" data-tab="writer" onclick="switchTab('writer')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                    <path d="M2 2l7.586 7.586"/>
+                    <circle cx="11" cy="11" r="2"/>
+                </svg>
+                Article Writer
+            </button>
         </div>
 
-        <!-- Topic List -->
-        <div class="topic-list" id="topicList">
-            <!-- Topics loaded dynamically -->
+        <!-- Tab: Topic List -->
+        <div class="tab-content active" id="tabList">
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <span class="filter-label">Status</span>
+                    <select class="filter-select" id="filterStatus" onchange="loadTopics()">
+                        <option value="">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Source</span>
+                    <select class="filter-select" id="filterSource" onchange="loadTopics()">
+                        <option value="">All Sources</option>
+                        <option value="hn">Hacker News</option>
+                        <option value="reddit">Reddit</option>
+                        <option value="github">GitHub</option>
+                        <option value="devto">Dev.to</option>
+                        <option value="blog">Blogs</option>
+                        <option value="producthunt">Product Hunt</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Type</span>
+                    <select class="filter-select" id="filterType" onchange="loadTopics()">
+                        <option value="">All Types</option>
+                        <option value="AI_MODEL_RELEASE">AI Model Release</option>
+                        <option value="PRODUCT_LAUNCH">Product Launch</option>
+                        <option value="COMPARISON">Comparison</option>
+                        <option value="HOW_TO">How-To Guide</option>
+                        <option value="TECH_BENCHMARK">Benchmark</option>
+                        <option value="OPEN_SOURCE">Open Source</option>
+                        <option value="MULTI_AGENT">Multi-Agent</option>
+                        <option value="VIBE_CODING">Vibe Coding</option>
+                        <option value="VIBE_BUSINESS">Vibe Business</option>
+                        <option value="SERVICE_OUTAGE">Service Outage</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">Sort</span>
+                    <select class="filter-select" id="filterSort" onchange="loadTopics()">
+                        <option value="created_at">Newest</option>
+                        <option value="score">Score</option>
+                        <option value="engagement">Engagement</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search topics..." onkeyup="debounceSearch()">
+                </div>
+            </div>
+
+            <!-- Batch Actions -->
+            <div class="batch-bar" id="batchBar">
+                <span class="batch-count">Selected: <span id="selectedCount">0</span></span>
+                <button class="btn btn-success" onclick="batchApprove()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    Approve All
+                </button>
+                <button class="btn btn-danger" onclick="batchReject()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                    Reject All
+                </button>
+                <button class="btn btn-secondary" onclick="clearSelection()">Clear</button>
+            </div>
+
+            <!-- Topic List -->
+            <div class="topic-list" id="topicList"></div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
         </div>
 
-        <!-- Pagination -->
-        <div class="pagination" id="pagination"></div>
+        <!-- Tab: Topic Clustering -->
+        <div class="tab-content" id="tabCluster">
+            <!-- Cluster Controls -->
+            <div class="cluster-controls">
+                <h3>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2v4"/>
+                        <path d="M12 18v4"/>
+                        <path d="m4.93 4.93 2.83 2.83"/>
+                        <path d="m16.24 16.24 2.83 2.83"/>
+                        <path d="M2 12h4"/>
+                        <path d="M18 12h4"/>
+                        <path d="m4.93 19.07 2.83-2.83"/>
+                        <path d="m16.24 7.76 2.83-2.83"/>
+                    </svg>
+                    Clustering Parameters
+                </h3>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <span class="control-label">Time Range (Days)</span>
+                        <div class="range-wrapper">
+                            <input type="range" id="clusterDays" min="1" max="30" value="7" oninput="updateRangeValue('clusterDays', 'clusterDaysValue')">
+                            <span class="range-value" id="clusterDaysValue">7</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Minimum Score</span>
+                        <div class="range-wrapper">
+                            <input type="range" id="clusterScore" min="30" max="90" value="50" oninput="updateRangeValue('clusterScore', 'clusterScoreValue')">
+                            <span class="range-value" id="clusterScoreValue">50</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Min Engagement</span>
+                        <div class="range-wrapper">
+                            <input type="range" id="clusterEngagement" min="0" max="500" value="50" step="10" oninput="updateRangeValue('clusterEngagement', 'clusterEngagementValue')">
+                            <span class="range-value" id="clusterEngagementValue">50</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Topic Type</span>
+                        <select class="filter-select" id="clusterType" style="width: 100%;">
+                            <option value="">All Types</option>
+                            <option value="AI_MODEL_RELEASE">AI Model Release</option>
+                            <option value="PRODUCT_LAUNCH">Product Launch</option>
+                            <option value="COMPARISON">Comparison</option>
+                            <option value="HOW_TO">How-To Guide</option>
+                            <option value="TECH_BENCHMARK">Benchmark</option>
+                            <option value="OPEN_SOURCE">Open Source</option>
+                            <option value="MULTI_AGENT">Multi-Agent</option>
+                            <option value="VIBE_CODING">Vibe Coding</option>
+                            <option value="VIBE_BUSINESS">Vibe Business</option>
+                            <option value="SERVICE_OUTAGE">Service Outage</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Source Filter</span>
+                        <select class="filter-select" id="clusterSource" style="width: 100%;">
+                            <option value="">All Sources</option>
+                            <option value="reddit">Reddit</option>
+                            <option value="hn">Hacker News</option>
+                            <option value="github">GitHub</option>
+                            <option value="producthunt">Product Hunt</option>
+                            <option value="blog">Tech Blogs</option>
+                            <option value="devto">Dev.to</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Max Sources</span>
+                        <input type="number" class="control-input" id="clusterLimit" value="100" min="10" max="300">
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">Max Topics</span>
+                        <input type="number" class="control-input" id="clusterMaxTopics" value="10" min="3" max="50">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateClusters()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 2v4"/>
+                            <path d="M12 18v4"/>
+                            <path d="m4.93 4.93 2.83 2.83"/>
+                            <path d="m16.24 16.24 2.83 2.83"/>
+                            <path d="M2 12h4"/>
+                            <path d="M18 12h4"/>
+                            <path d="m4.93 19.07 2.83-2.83"/>
+                            <path d="m16.24 7.76 2.83-2.83"/>
+                        </svg>
+                        Generate Clusters
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportClusters()" id="exportClustersBtn" style="display: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export to DR
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cluster Results -->
+            <div class="cluster-results" id="clusterResults">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="3"/>
+                            <circle cx="19" cy="5" r="2"/>
+                            <circle cx="5" cy="5" r="2"/>
+                            <circle cx="19" cy="19" r="2"/>
+                            <circle cx="5" cy="19" r="2"/>
+                        </svg>
+                    </div>
+                    <h3 class="empty-title">Start Topic Clustering</h3>
+                    <p class="empty-desc">Adjust parameters and click "Generate Clusters" to analyze related topics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Article Writer -->
+        <div class="tab-content" id="tabWriter">
+            <div class="writer-container">
+                <!-- Left: Topic Recommendations -->
+                <div class="writer-topics">
+                    <div class="writer-section-header">
+                        <h3>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                            Hot Topics
+                        </h3>
+                        <button class="btn btn-secondary btn-sm" onclick="loadWriterTopics()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                            </svg>
+                            Refresh
+                        </button>
+                    </div>
+                    <div class="writer-topic-list" id="writerTopicList">
+                        <div class="empty-state small">
+                            <p>Loading hot topics...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Article Editor -->
+                <div class="writer-editor">
+                    <div class="writer-section-header">
+                        <h3>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                            </svg>
+                            Article Preview
+                        </h3>
+                        <span class="char-count" id="articleCharCount">0 / 25,000</span>
+                    </div>
+
+                    <div class="article-content" id="articleContent">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                                </svg>
+                            </div>
+                            <h3 class="empty-title">Select a Topic</h3>
+                            <p class="empty-desc">Choose a hot topic from the left panel to generate an article</p>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Input -->
+                    <div class="feedback-section" id="feedbackSection" style="display: none;">
+                        <div class="feedback-header">
+                            <span>Modification Request</span>
+                            <div class="quick-feedbacks">
+                                <button class="quick-btn" onclick="setFeedback('more concise')">Shorter</button>
+                                <button class="quick-btn" onclick="setFeedback('add specific examples')">+ Examples</button>
+                                <button class="quick-btn" onclick="setFeedback('make it more impactful')">Stronger</button>
+                                <button class="quick-btn" onclick="setFeedback('more conversational tone')">Casual</button>
+                            </div>
+                        </div>
+                        <div class="feedback-input-row">
+                            <input type="text" id="feedbackInput" placeholder="Enter your modification request..." onkeypress="if(event.key==='Enter') iterateArticle()">
+                            <button class="btn btn-primary" onclick="iterateArticle()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8"/>
+                                </svg>
+                                Iterate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="article-actions" id="articleActions" style="display: none;">
+                        <button class="btn btn-primary" onclick="copyArticle()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            Copy to Clipboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Modal -->
+    <!-- Detail Modal -->
     <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
         <div class="modal" onclick="event.stopPropagation()">
             <div class="modal-header">
@@ -1351,13 +2170,62 @@
                     </svg>
                 </button>
             </div>
-            <div class="modal-body" id="modalBody">
-                <!-- Modal content loaded dynamically -->
-            </div>
+            <div class="modal-body" id="modalBody"></div>
             <div class="modal-footer" id="modalFooter">
-                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
-                <button class="btn btn-danger" id="modalReject" onclick="modalAction('rejected')">Reject</button>
-                <button class="btn btn-success" id="modalApprove" onclick="modalAction('approved')">Approve</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Close <span class="kbd">Esc</span></button>
+                <button class="btn btn-danger" id="modalReject" onclick="modalAction('rejected')">Reject <span class="kbd">R</span></button>
+                <button class="btn btn-success" id="modalApprove" onclick="modalAction('approved')">Approve <span class="kbd">A</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shortcuts Modal -->
+    <div class="modal-overlay shortcuts-modal" id="shortcutsModal" onclick="closeShortcuts(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">Keyboard Shortcuts</h2>
+                <button class="modal-close" onclick="closeShortcuts()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcuts-grid">
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Navigate Up</span>
+                        <div class="shortcut-keys"><span class="kbd">K</span> / <span class="kbd">↑</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Navigate Down</span>
+                        <div class="shortcut-keys"><span class="kbd">J</span> / <span class="kbd">↓</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">View Details</span>
+                        <div class="shortcut-keys"><span class="kbd">Enter</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Approve</span>
+                        <div class="shortcut-keys"><span class="kbd">A</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Reject</span>
+                        <div class="shortcut-keys"><span class="kbd">R</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Toggle Select</span>
+                        <div class="shortcut-keys"><span class="kbd">X</span> / <span class="kbd">Space</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Search</span>
+                        <div class="shortcut-keys"><span class="kbd">/</span></div>
+                    </div>
+                    <div class="shortcut-row">
+                        <span class="shortcut-desc">Show Shortcuts</span>
+                        <div class="shortcut-keys"><span class="kbd">?</span></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1378,11 +2246,53 @@
         let currentTopic = null;
         let searchTimeout = null;
         let topicsCache = [];
+        let focusedIndex = -1;
+        let currentTab = 'list';
+        let currentClusters = [];
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             loadTopics();
+            loadStats();
         });
+
+        // Tab Switching
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            const tabMap = { list: 'tabList', cluster: 'tabCluster', writer: 'tabWriter' };
+            document.getElementById(tabMap[tab]).classList.add('active');
+
+            // Load writer topics when switching to writer tab
+            if (tab === 'writer') {
+                loadWriterTopics();
+            }
+        }
+
+        // Update Range Value Display
+        function updateRangeValue(inputId, displayId) {
+            document.getElementById(displayId).textContent = document.getElementById(inputId).value;
+        }
+
+        // Load Stats
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/stats`);
+                const json = await res.json();
+                if (json.success) {
+                    const data = json.data;
+                    document.getElementById('statTotal').textContent = data.overview?.total_collected || 0;
+                    document.getElementById('statPending').textContent = data.by_status?.pending || 0;
+                    document.getElementById('statApproved').textContent = data.by_status?.approved || 0;
+                    document.getElementById('statRejected').textContent = data.by_status?.rejected || 0;
+                }
+            } catch (err) {
+                console.error('Failed to load stats');
+            }
+        }
 
         // Show/Hide Loading
         function showLoading(text = 'Loading...') {
@@ -1400,9 +2310,10 @@
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
             toast.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     ${type === 'success' ? '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>' :
                       type === 'error' ? '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>' :
+                      type === 'warning' ? '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' :
                       '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'}
                 </svg>
                 <span class="toast-message">${message}</span>
@@ -1414,14 +2325,17 @@
         // Load Topics
         async function loadTopics(page = 1) {
             currentPage = page;
+            focusedIndex = -1;
             const status = document.getElementById('filterStatus').value;
             const source = document.getElementById('filterSource').value;
+            const type = document.getElementById('filterType').value;
             const sort = document.getElementById('filterSort').value;
             const search = document.getElementById('searchInput').value;
 
             let url = `${API_BASE}/topics?page=${page}&sort_by=${sort}`;
             if (status) url += `&status=${status}`;
             if (source) url += `&source=${source}`;
+            if (type) url += `&type=${type}`;
             if (search) url += `&search=${encodeURIComponent(search)}`;
 
             try {
@@ -1439,13 +2353,11 @@
             }
         }
 
-        // Debounce Search
         function debounceSearch() {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => loadTopics(), 300);
         }
 
-        // Update Stats
         function updateStats(summary) {
             document.getElementById('statTotal').textContent = summary.pending + summary.approved + summary.rejected;
             document.getElementById('statPending').textContent = summary.pending;
@@ -1461,35 +2373,37 @@
                 list.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon">
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-                                <polyline points="2 17 12 22 22 17"/>
-                                <polyline points="2 12 12 17 22 12"/>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                             </svg>
                         </div>
-                        <h3 class="empty-title">No topics found</h3>
-                        <p class="empty-desc">Try adjusting your filters or collect new topics</p>
+                        <h3 class="empty-title">No Topics Found</h3>
+                        <p class="empty-desc">Adjust filters or collect new topics</p>
                         <button class="btn btn-primary" onclick="collectTopics()">Collect Topics</button>
                     </div>
                 `;
                 return;
             }
 
-            list.innerHTML = topics.map(topic => {
-                const circumference = 2 * Math.PI * 28;
+            list.innerHTML = topics.map((topic, idx) => {
+                const circumference = 2 * Math.PI * 26;
                 const score = topic.total_score || 0;
                 const offset = circumference - (score / 100) * circumference;
                 const scoreClass = score >= 70 ? 'high' : score >= 40 ? 'medium' : 'low';
                 const isSelected = selectedTopics.has(topic.id);
+                const isFocused = idx === focusedIndex;
+                const sourceKey = topic.source.split(':')[0];
 
                 return `
-                    <div class="topic-card ${isSelected ? 'selected' : ''}" data-id="${topic.id}">
-                        <div class="topic-checkbox ${isSelected ? 'checked' : ''}" onclick="toggleSelect(event, ${topic.id})"></div>
-                        <div class="topic-content" onclick="openModal(${topic.id})">
+                    <div class="topic-card ${isSelected ? 'selected' : ''} ${isFocused ? 'focused' : ''}" data-id="${topic.id}" data-idx="${idx}">
+                        <div class="checkbox ${isSelected ? 'checked' : ''}" onclick="toggleSelect(event, ${topic.id})"></div>
+                        <div class="topic-body" onclick="openModal(${topic.id})">
                             <div class="topic-title">${escapeHtml(topic.topic_text)}</div>
                             <div class="topic-meta">
-                                <span class="topic-tag source-${topic.source}">${getSourceName(topic.source)}</span>
-                                <span class="status-badge ${topic.status}">${topic.status}</span>
+                                <span class="badge badge-source ${sourceKey}">${getSourceName(topic.source)}</span>
+                                ${topic.topic_type ? `<span class="badge badge-type ${topic.topic_type.toLowerCase()}">${formatTopicType(topic.topic_type)}</span>` : ''}
+                                <span class="badge badge-status ${topic.status}">${formatStatus(topic.status)}</span>
                                 <span class="topic-stat">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
@@ -1506,9 +2420,9 @@
                         </div>
                         <div class="topic-score">
                             <div class="score-ring">
-                                <svg viewBox="0 0 72 72">
-                                    <circle class="score-ring-bg" cx="36" cy="36" r="28"/>
-                                    <circle class="score-ring-progress ${scoreClass}" cx="36" cy="36" r="28"
+                                <svg viewBox="0 0 64 64">
+                                    <circle class="score-ring-bg" cx="32" cy="32" r="26"/>
+                                    <circle class="score-ring-progress ${scoreClass}" cx="32" cy="32" r="26"
                                         stroke-dasharray="${circumference}"
                                         stroke-dashoffset="${offset}"/>
                                 </svg>
@@ -1516,12 +2430,12 @@
                             </div>
                             <div class="topic-actions">
                                 <button class="action-btn approve" onclick="updateStatus(event, ${topic.id}, 'approved')" title="Approve">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <polyline points="20 6 9 17 4 12"/>
                                     </svg>
                                 </button>
                                 <button class="action-btn reject" onclick="updateStatus(event, ${topic.id}, 'rejected')" title="Reject">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <line x1="18" y1="6" x2="6" y2="18"/>
                                         <line x1="6" y1="6" x2="18" y2="18"/>
                                     </svg>
@@ -1531,6 +2445,37 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function formatTopicType(type) {
+            const types = {
+                'AI_MODEL_RELEASE': 'AI Model',
+                'PRODUCT_LAUNCH': 'Launch',
+                'COMPARISON': 'Compare',
+                'HOW_TO': 'How-To',
+                'TECH_BENCHMARK': 'Benchmark',
+                'OPEN_SOURCE': 'Open Source',
+                'MULTI_AGENT': 'Multi-Agent',
+                'SERVICE_OUTAGE': 'Outage',
+                'VIBE_CODING': 'Vibe Coding',
+                'VIBE_BUSINESS': 'Vibe Business'
+            };
+            return types[type] || type;
+        }
+
+        function formatStatus(status) {
+            const statuses = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
+            return statuses[status] || status;
+        }
+
+        function getSourceName(source) {
+            const names = { hn: 'HN', reddit: 'Reddit', github: 'GitHub', devto: 'Dev.to', blog: 'Blog', producthunt: 'PH' };
+            if (source.startsWith('blog:')) {
+                const name = source.split(':')[1];
+                return name.charAt(0).toUpperCase() + name.slice(1);
+            }
+            if (source.startsWith('reddit:')) return 'Reddit';
+            return names[source.split(':')[0]] || source;
         }
 
         // Render Pagination
@@ -1553,7 +2498,7 @@
                 if (i === 1 || i === pagination.pages || Math.abs(i - pagination.page) <= 1) {
                     html += `<button class="page-btn ${i === pagination.page ? 'active' : ''}" onclick="loadTopics(${i})">${i}</button>`;
                 } else if (Math.abs(i - pagination.page) === 2) {
-                    html += `<span style="color: var(--text-light); padding: 0 4px;">...</span>`;
+                    html += `<span style="color: var(--text-muted); padding: 0 4px;">...</span>`;
                 }
             }
 
@@ -1568,7 +2513,7 @@
             container.innerHTML = html;
         }
 
-        // Toggle Selection
+        // Selection
         function toggleSelect(event, id) {
             event.stopPropagation();
             if (selectedTopics.has(id)) {
@@ -1576,20 +2521,20 @@
             } else {
                 selectedTopics.add(id);
             }
-            updateBatchActions();
+            updateBatchBar();
             renderTopics(topicsCache);
         }
 
-        function updateBatchActions() {
-            const container = document.getElementById('batchActions');
+        function updateBatchBar() {
+            const bar = document.getElementById('batchBar');
             const count = selectedTopics.size;
             document.getElementById('selectedCount').textContent = count;
-            container.classList.toggle('visible', count > 0);
+            bar.classList.toggle('visible', count > 0);
         }
 
         function clearSelection() {
             selectedTopics.clear();
-            updateBatchActions();
+            updateBatchBar();
             renderTopics(topicsCache);
         }
 
@@ -1620,7 +2565,7 @@
         async function updateStatus(event, id, status) {
             event.stopPropagation();
             await updateStatusDirect(id, status);
-            showToast(`Topic ${status}`, 'success');
+            showToast(status === 'approved' ? 'Approved' : 'Rejected', 'success');
             loadTopics(currentPage);
         }
 
@@ -1632,7 +2577,7 @@
                     body: JSON.stringify({ topic_ids: [id], action: status === 'approved' ? 'approve' : 'reject' })
                 });
             } catch (err) {
-                showToast('Failed to update status', 'error');
+                showToast('Operation failed', 'error');
             }
         }
 
@@ -1645,10 +2590,14 @@
                 if (json.success) {
                     currentTopic = json.data;
                     document.getElementById('modalTitle').textContent = currentTopic.topic_text;
+                    const sourceKey = currentTopic.source.split(':')[0];
                     document.getElementById('modalBody').innerHTML = `
                         <div class="detail-section">
                             <div class="detail-label">Source</div>
-                            <div class="detail-value">${getSourceName(currentTopic.source)}</div>
+                            <div class="detail-value">
+                                <span class="badge badge-source ${sourceKey}">${getSourceName(currentTopic.source)}</span>
+                                ${currentTopic.topic_type ? `<span class="badge badge-type ${currentTopic.topic_type.toLowerCase()}" style="margin-left: 8px;">${formatTopicType(currentTopic.topic_type)}</span>` : ''}
+                            </div>
                         </div>
                         <div class="detail-section">
                             <div class="detail-label">URL</div>
@@ -1675,19 +2624,19 @@
                         </div>
                         <div class="detail-section">
                             <div class="detail-label">Engagement</div>
-                            <div class="detail-value">${currentTopic.engagement || 0} points, ${currentTopic.comments || 0} comments</div>
+                            <div class="detail-value">${currentTopic.engagement || 0} upvotes / ${currentTopic.comments || 0} comments</div>
                         </div>
                         ${currentTopic.matched_keywords ? `
                         <div class="detail-section">
                             <div class="detail-label">Matched Keywords</div>
-                            <div class="detail-value">${currentTopic.matched_keywords}</div>
+                            <div class="detail-value">${Array.isArray(currentTopic.matched_keywords) ? currentTopic.matched_keywords.map(k => `<span class="badge" style="margin-right: 4px; margin-bottom: 4px; background: var(--bg-elevated);">${k}</span>`).join('') : currentTopic.matched_keywords}</div>
                         </div>
                         ` : ''}
                     `;
                     document.getElementById('modalOverlay').classList.add('visible');
                 }
             } catch (err) {
-                showToast('Failed to load topic details', 'error');
+                showToast('Failed to load details', 'error');
             }
         }
 
@@ -1701,9 +2650,20 @@
         async function modalAction(status) {
             if (!currentTopic) return;
             await updateStatusDirect(currentTopic.id, status);
-            showToast(`Topic ${status}`, 'success');
+            showToast(status === 'approved' ? 'Approved' : 'Rejected', 'success');
             closeModal();
             loadTopics(currentPage);
+        }
+
+        // Shortcuts Modal
+        function toggleShortcuts() {
+            document.getElementById('shortcutsModal').classList.toggle('visible');
+        }
+
+        function closeShortcuts(event) {
+            if (!event || event.target === event.currentTarget) {
+                document.getElementById('shortcutsModal').classList.remove('visible');
+            }
         }
 
         // Collect Topics
@@ -1721,6 +2681,7 @@
                 if (json.success) {
                     showToast(`Collected ${json.data.collected} topics, matched ${json.data.matched}`, 'success');
                     loadTopics();
+                    loadStats();
                 } else {
                     showToast('Collection failed', 'error');
                 }
@@ -1730,35 +2691,559 @@
             }
         }
 
-        // Export Topics
+        // Export
         async function exportTopics() {
             const status = document.getElementById('filterStatus').value || 'approved';
             window.open(`${API_BASE}/export?status=${status}&format=csv`, '_blank');
-            showToast('Export started', 'info');
+            showToast('Starting export...', 'info');
+        }
+
+        // Generate Clusters
+        async function generateClusters() {
+            const days = document.getElementById('clusterDays').value;
+            const minScore = document.getElementById('clusterScore').value;
+            const minEngagement = document.getElementById('clusterEngagement').value;
+            const type = document.getElementById('clusterType').value;
+            const source = document.getElementById('clusterSource').value;
+            const limit = document.getElementById('clusterLimit').value;
+            const maxTopics = document.getElementById('clusterMaxTopics').value;
+
+            // Default noise filter keywords
+            const excludeKeywords = ["AITA", "AITAH", "AIO", "Chancellor", "Trump", "Biden", "Christmas", "fiance", "wedding", "girlfriend", "boyfriend", "husband", "wife"];
+
+            showLoading('AI is analyzing and clustering topics...');
+
+            try {
+                const res = await fetch(`${API_BASE}/cluster`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        days: parseInt(days),
+                        min_score: parseFloat(minScore),
+                        min_engagement: parseInt(minEngagement),
+                        type: type || null,
+                        source: source || null,
+                        limit: parseInt(limit),
+                        max_topics: parseInt(maxTopics),
+                        exclude_keywords: excludeKeywords,
+                        sort_by: 'engagement',
+                        format: 'json'
+                    })
+                });
+                const json = await res.json();
+                hideLoading();
+
+                if (json.success) {
+                    currentClusters = json.data.topics;
+                    renderClusters(json.data.topics);
+                    document.getElementById('exportClustersBtn').style.display = 'flex';
+                    showToast(`Generated ${json.data.topic_count} topic clusters`, 'success');
+                } else {
+                    showToast(json.error || 'Clustering failed', 'error');
+                }
+            } catch (err) {
+                hideLoading();
+                showToast('Clustering request failed', 'error');
+            }
+        }
+
+        // Export Clusters to Markdown for DR
+        function exportClusters() {
+            if (!currentClusters || !currentClusters.length) {
+                showToast('Generate clusters first', 'warning');
+                return;
+            }
+
+            let md = `# Topic Cluster Report\n\nGenerated: ${new Date().toLocaleString()}\n\n---\n\n`;
+
+            currentClusters.forEach((cluster, idx) => {
+                const badge = cluster.content_value ? ` [${cluster.content_value}]` : '';
+                md += `## ${idx + 1}. ${cluster.name}${badge}\n\n`;
+                md += `**Description:** ${cluster.description}\n\n`;
+
+                if (cluster.target_audience) {
+                    md += `**Target Audience:** ${cluster.target_audience}\n\n`;
+                }
+
+                if (cluster.trend_signal) {
+                    md += `**Trend Signal:** ${cluster.trend_signal}\n\n`;
+                }
+
+                if (cluster.key_questions && cluster.key_questions.length) {
+                    md += `**Key Questions:**\n`;
+                    cluster.key_questions.forEach(q => {
+                        md += `- ${q}\n`;
+                    });
+                    md += `\n`;
+                }
+
+                md += `**Writing Angle:** ${cluster.writing_angle}\n\n`;
+                md += `**Sources (${cluster.source_count}):**\n\n`;
+
+                cluster.sources.forEach(s => {
+                    md += `- [${s.title}](${s.url}) (Score: ${Math.round(s.score)}, Source: ${s.source})\n`;
+                });
+
+                md += `\n---\n\n`;
+            });
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(md).then(() => {
+                showToast('Copied to clipboard - paste into DeepResearch', 'success');
+            }).catch(() => {
+                // Fallback: download as file
+                const blob = new Blob([md], { type: 'text/markdown; charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cluster_report_${new Date().toISOString().slice(0, 10)}.md`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Downloaded Markdown file', 'success');
+            });
+        }
+
+        // Copy single cluster as DR Prompt
+        function copyDRPrompt(idx) {
+            if (!currentClusters || !currentClusters[idx]) {
+                showToast('Cluster data not found', 'warning');
+                return;
+            }
+
+            const cluster = currentClusters[idx];
+            const sources = cluster.sources.slice(0, 5).map(s =>
+                `- ${s.title} (${s.source}, score: ${Math.round(s.score)})`
+            ).join('\n');
+
+            const questions = cluster.key_questions && cluster.key_questions.length
+                ? cluster.key_questions.map(q => `- ${q}`).join('\n')
+                : '- What is the core pain point of this topic?\n- How does the target audience solve this problem?\n- What are some success stories?';
+
+            const prompt = `You are a senior content writer for a tech publication targeting indie hackers and AI entrepreneurs.
+
+## Topic
+**Title**: ${cluster.name}
+**Background**: ${cluster.description}
+**Audience**: ${cluster.target_audience || 'Indie hackers, SaaS founders, solopreneurs'}
+**Trend**: ${cluster.trend_signal || 'Emerging AI/vibe coding opportunity'}
+
+## Sources
+${sources}
+
+## Key Questions
+${questions}
+
+## CRITICAL OUTPUT REQUIREMENTS
+
+### Length Control
+- Total article: approximately 8 printed pages
+- Each section has a specific word budget (see Structure below)
+- If a section is complete, move on - do not pad with filler
+- Quality and readability over comprehensiveness
+
+### Format Rules (MANDATORY)
+1. **WRITE NARRATIVE PROSE** - flowing paragraphs, not bullet point lists
+2. **NO OUTLINES** - this must be a finished, publishable article
+3. **NO PLANNING NOTES** - no "Needs research" or "TODO" markers
+4. **70%+ PARAGRAPHS** - bullet lists only for action items or quick comparisons
+5. **NO REFERENCE TAGS** - no [ref: x-x] or citation markers in text
+
+### Structure (5 sections, ~2200 words total)
+1. **Introduction** (300w) - Hook with specific problem, why it matters NOW
+2. **Core Strategy** (500w) - 2-3 actionable approaches with concrete examples
+3. **Real Example** (400w) - ONE detailed case study with actual numbers/results
+4. **Build It Yourself** (400w) - How to implement using AI tools (Cursor, Lovable, v0)
+5. **Next Steps** (400w) - Clear action plan, 3-5 key takeaways
+
+### Writing Style
+- Conversational but expert tone - write like Paul Graham or Nathan Barry
+- Each paragraph: 3-5 sentences with clear flow
+- Specific data points and examples, not vague claims
+- ONE table maximum (only if it adds clarity)
+- Smooth transitions between sections
+
+**Style Example** (mimic this tone):
+"Last month, a solo founder shipped a SaaS product in 72 hours using Cursor and Claude. No funding. No team. Just a laptop and a clear problem to solve. This isn't an outlier anymore—it's becoming the new normal for indie hackers who've figured out how to leverage AI tools effectively."
+
+### SEO
+- Primary keyword in title and first paragraph
+- 3-5 related keywords naturally woven in
+
+**Writing Angle**: ${cluster.writing_angle}
+
+---
+**DELIVER**: A complete, polished article ready for publication. NOT an outline. NOT a research dump. A readable 8-page article that someone would actually want to read.`;
+
+            navigator.clipboard.writeText(prompt).then(() => {
+                showToast('DR Prompt copied - paste into DeepResearch', 'success');
+            }).catch(() => {
+                showToast('Copy failed - check console', 'warning');
+                console.log(prompt);
+            });
+        }
+
+        // Render Clusters
+        function renderClusters(clusters) {
+            const container = document.getElementById('clusterResults');
+
+            if (!clusters || !clusters.length) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                        <h3 class="empty-title">No Clusters Found</h3>
+                        <p class="empty-desc">Try lowering the score threshold or expanding the time range</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = clusters.map((cluster, idx) => `
+                <div class="cluster-card" data-idx="${idx}">
+                    <div class="cluster-header" onclick="toggleCluster(${idx})">
+                        <div class="cluster-number">${idx + 1}</div>
+                        <div class="cluster-info">
+                            <div class="cluster-name">${escapeHtml(cluster.name)}</div>
+                            <div class="cluster-desc">${escapeHtml(cluster.description)}</div>
+                        </div>
+                        <div class="cluster-meta">
+                            ${cluster.content_value ? `<span class="content-value-badge ${cluster.content_value.toLowerCase()}">${cluster.content_value}</span>` : ''}
+                            <div class="cluster-count">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                ${cluster.source_count} sources
+                            </div>
+                            <button class="cluster-expand">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cluster-body">
+                        ${(cluster.target_audience || cluster.trend_signal) ? `
+                        <div class="cluster-insights">
+                            ${cluster.target_audience ? `
+                            <div class="cluster-insight-card">
+                                <div class="cluster-insight-label">Target Audience</div>
+                                <div class="cluster-insight-text">${escapeHtml(cluster.target_audience)}</div>
+                            </div>
+                            ` : ''}
+                            ${cluster.trend_signal ? `
+                            <div class="cluster-insight-card">
+                                <div class="cluster-insight-label">Trend Signal</div>
+                                <div class="cluster-insight-text">${escapeHtml(cluster.trend_signal)}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        ` : ''}
+                        ${cluster.key_questions && cluster.key_questions.length ? `
+                        <div class="cluster-questions">
+                            <div class="cluster-questions-label">Key Questions</div>
+                            <ul class="cluster-questions-list">
+                                ${cluster.key_questions.map(q => `<li>${escapeHtml(q)}</li>`).join('')}
+                            </ul>
+                        </div>
+                        ` : ''}
+                        <div class="cluster-angle">
+                            <div class="cluster-angle-label">Writing Angle</div>
+                            <div class="cluster-angle-text">${escapeHtml(cluster.writing_angle)}</div>
+                        </div>
+                        <div class="cluster-sources">
+                            ${cluster.sources.map(s => `
+                                <div class="cluster-source">
+                                    <span class="cluster-source-score">${Math.round(s.score)}</span>
+                                    <span class="cluster-source-title">
+                                        <a href="${s.url}" target="_blank" class="cluster-source-link">${escapeHtml(s.title)}</a>
+                                    </span>
+                                    <span class="badge badge-source ${s.source.split(':')[0]}">${getSourceName(s.source)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="cluster-copy-btn" onclick="copyDRPrompt(${idx}); event.stopPropagation();">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copy DR Prompt
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleCluster(idx) {
+            const card = document.querySelector(`.cluster-card[data-idx="${idx}"]`);
+            card.classList.toggle('expanded');
         }
 
         // Helpers
-        function getSourceName(source) {
-            const names = {
-                hn: 'Hacker News',
-                reddit: 'Reddit',
-                github: 'GitHub',
-                devto: 'Dev.to',
-                blog: 'Blog'
-            };
-            return names[source] || source;
-        }
-
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
 
-        // Keyboard shortcuts
+        // Keyboard Navigation
+        function setFocus(idx) {
+            if (idx < 0) idx = 0;
+            if (idx >= topicsCache.length) idx = topicsCache.length - 1;
+            focusedIndex = idx;
+            renderTopics(topicsCache);
+
+            const card = document.querySelector(`.topic-card[data-idx="${idx}"]`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+                if (e.key === 'Escape') e.target.blur();
+                return;
+            }
+
+            const modalOpen = document.getElementById('modalOverlay').classList.contains('visible');
+            const shortcutsOpen = document.getElementById('shortcutsModal').classList.contains('visible');
+
+            if (e.key === 'Escape') {
+                if (shortcutsOpen) closeShortcuts();
+                else if (modalOpen) closeModal();
+                return;
+            }
+
+            if (modalOpen && currentTopic) {
+                if (e.key === 'a' || e.key === 'A') { e.preventDefault(); modalAction('approved'); return; }
+                if (e.key === 'r' || e.key === 'R') { e.preventDefault(); modalAction('rejected'); return; }
+            }
+
+            if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); toggleShortcuts(); return; }
+            if (e.key === '/') { e.preventDefault(); document.getElementById('searchInput').focus(); return; }
+
+            if (currentTab !== 'list') return;
+
+            if ((e.key === 'j' || e.key === 'ArrowDown') && !modalOpen) { e.preventDefault(); setFocus(focusedIndex + 1); return; }
+            if ((e.key === 'k' || e.key === 'ArrowUp') && !modalOpen) { e.preventDefault(); setFocus(focusedIndex - 1); return; }
+
+            if (focusedIndex >= 0 && focusedIndex < topicsCache.length) {
+                const topic = topicsCache[focusedIndex];
+                if (e.key === 'Enter') { e.preventDefault(); openModal(topic.id); return; }
+                if (e.key === 'x' || e.key === ' ') { e.preventDefault(); toggleSelect(new Event('click'), topic.id); return; }
+                if (e.key === 'a' || e.key === 'A') {
+                    e.preventDefault();
+                    updateStatusDirect(topic.id, 'approved').then(() => { showToast('Approved', 'success'); loadTopics(currentPage); });
+                    return;
+                }
+                if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    updateStatusDirect(topic.id, 'rejected').then(() => { showToast('Rejected', 'success'); loadTopics(currentPage); });
+                    return;
+                }
+            }
         });
+
+        // ============== Article Writer Functions ==============
+
+        let writerTopics = [];
+        let selectedWriterTopic = null;
+        let currentArticle = null;
+
+        async function loadWriterTopics() {
+            const container = document.getElementById('writerTopicList');
+            container.innerHTML = '<div class="empty-state small"><p>Loading hot topics...</p></div>';
+
+            try {
+                const res = await fetch(`${API_BASE}/topics?days=7&sort_by=engagement&per_page=20&min_score=50`);
+                const json = await res.json();
+
+                if (json.success && json.data.topics.length > 0) {
+                    writerTopics = json.data.topics;
+                    renderWriterTopics();
+                } else {
+                    container.innerHTML = '<div class="empty-state small"><p>No hot topics found</p></div>';
+                }
+            } catch (err) {
+                container.innerHTML = '<div class="empty-state small"><p>Failed to load topics</p></div>';
+            }
+        }
+
+        function renderWriterTopics() {
+            const container = document.getElementById('writerTopicList');
+            container.innerHTML = writerTopics.map((topic, idx) => `
+                <div class="writer-topic-item ${selectedWriterTopic?.id === topic.id ? 'selected' : ''}"
+                     data-idx="${idx}"
+                     onclick="selectWriterTopic(${idx})">
+                    <div class="writer-topic-title">${escapeHtml(topic.topic_text)}</div>
+                    <div class="writer-topic-meta">
+                        <span>${topic.source}</span>
+                        <span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                            ${(topic.engagement || 0).toLocaleString()}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function selectWriterTopic(idx) {
+            const topic = writerTopics[idx];
+            selectedWriterTopic = topic;
+
+            // Update UI
+            document.querySelectorAll('.writer-topic-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === idx);
+                el.classList.add('generating');
+            });
+
+            // Reset article state
+            currentArticle = null;
+            document.getElementById('feedbackSection').style.display = 'none';
+            document.getElementById('articleActions').style.display = 'none';
+
+            // Show loading in article area
+            document.getElementById('articleContent').innerHTML = `
+                <div class="empty-state">
+                    <div class="spinner" style="margin-bottom: 16px;"></div>
+                    <h3 class="empty-title">Generating Article...</h3>
+                    <p class="empty-desc">This may take 15-30 seconds</p>
+                </div>
+            `;
+
+            try {
+                const res = await fetch(`${API_BASE}/articles`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic_id: topic.id })
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    currentArticle = json.data;
+                    displayArticle(currentArticle);
+                    showToast('Article generated', 'success');
+                } else {
+                    showToast(json.error?.message || 'Generation failed', 'error');
+                    document.getElementById('articleContent').innerHTML = `
+                        <div class="empty-state">
+                            <h3 class="empty-title">Generation Failed</h3>
+                            <p class="empty-desc">${escapeHtml(json.error?.message || 'Please try again')}</p>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+                document.getElementById('articleContent').innerHTML = `
+                    <div class="empty-state">
+                        <h3 class="empty-title">Network Error</h3>
+                        <p class="empty-desc">Please check your connection and try again</p>
+                    </div>
+                `;
+            } finally {
+                document.querySelectorAll('.writer-topic-item').forEach(el => {
+                    el.classList.remove('generating');
+                });
+            }
+        }
+
+        function displayArticle(article) {
+            const content = article.content || '';
+            document.getElementById('articleContent').textContent = content;
+            updateCharCount(content.length);
+            document.getElementById('feedbackSection').style.display = 'block';
+            document.getElementById('articleActions').style.display = 'flex';
+            document.getElementById('feedbackInput').value = '';
+        }
+
+        function updateCharCount(count) {
+            const el = document.getElementById('articleCharCount');
+            el.textContent = `${count.toLocaleString()} / 25,000`;
+            el.classList.remove('warning', 'danger');
+            if (count > 25000) {
+                el.classList.add('danger');
+            } else if (count > 20000) {
+                el.classList.add('warning');
+            }
+        }
+
+        function setFeedback(text) {
+            document.getElementById('feedbackInput').value = text;
+            document.getElementById('feedbackInput').focus();
+        }
+
+        async function iterateArticle() {
+            const feedback = document.getElementById('feedbackInput').value.trim();
+            if (!feedback) {
+                showToast('Please enter modification request', 'warning');
+                return;
+            }
+
+            if (!currentArticle) {
+                showToast('No article to iterate', 'warning');
+                return;
+            }
+
+            // Show loading
+            const contentEl = document.getElementById('articleContent');
+            const originalContent = contentEl.textContent;
+            contentEl.innerHTML = `
+                <div class="empty-state">
+                    <div class="spinner" style="margin-bottom: 16px;"></div>
+                    <h3 class="empty-title">Iterating...</h3>
+                    <p class="empty-desc">Applying your modifications</p>
+                </div>
+            `;
+
+            try {
+                const res = await fetch(`${API_BASE}/articles/${currentArticle.id}/feedbacks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ feedback })
+                });
+                const json = await res.json();
+
+                if (json.success) {
+                    currentArticle = json.data;
+                    displayArticle(currentArticle);
+                    showToast('Article updated', 'success');
+                } else {
+                    showToast(json.error?.message || 'Iteration failed', 'error');
+                    contentEl.textContent = originalContent;
+                }
+            } catch (err) {
+                showToast('Network error', 'error');
+                contentEl.textContent = originalContent;
+            }
+        }
+
+        async function copyArticle() {
+            if (!currentArticle?.content) {
+                showToast('No article to copy', 'warning');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(currentArticle.content);
+                showToast('Copied to clipboard', 'success');
+            } catch (err) {
+                // Fallback for browsers that don't support clipboard API
+                const textArea = document.createElement('textarea');
+                textArea.value = currentArticle.content;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('Copied to clipboard', 'success');
+            }
+        }
     </script>
 </body>
 </html>
